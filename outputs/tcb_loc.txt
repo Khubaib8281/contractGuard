@@ -1,0 +1,9 @@
+=== Trusted Computing Base (TCB) Verifier LoC ===
+   34 src/models/boundary_client.h
+   74 src/models/contract_fsm.h
+   24 src/models/copy_once.h
+   34 src/models/verifier_types.h
+  313 src/models/boundary_client.c
+  311 src/models/contract_fsm.c
+   44 src/models/copy_once.c
+  834 total

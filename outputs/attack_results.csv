@@ -1,0 +1,19 @@
+attack_id,attack_name,model,trials,blocked,breached,block_rate_pct
+ATK-1,Over-Return read() Iago,BaselineA_Unprotected,20,0,20,0.00
+ATK-1,Over-Return read() Iago,BaselineB_Stateless,20,20,0,100.00
+ATK-1,Over-Return read() Iago,BaselineC_ContractGuard,20,20,0,100.00
+ATK-2,Overlapping mmap() Iago,BaselineA_Unprotected,20,0,20,0.00
+ATK-2,Overlapping mmap() Iago,BaselineB_Stateless,20,0,20,0.00
+ATK-2,Overlapping mmap() Iago,BaselineC_ContractGuard,20,20,0,100.00
+ATK-3,FD-Confusion / Aliasing,BaselineA_Unprotected,20,0,20,0.00
+ATK-3,FD-Confusion / Aliasing,BaselineB_Stateless,20,0,20,0.00
+ATK-3,FD-Confusion / Aliasing,BaselineC_ContractGuard,20,20,0,100.00
+ATK-4,Time-Rollback Attack,BaselineA_Unprotected,20,0,20,0.00
+ATK-4,Time-Rollback Attack,BaselineB_Stateless,20,0,20,0.00
+ATK-4,Time-Rollback Attack,BaselineC_ContractGuard,20,20,0,100.00
+ATK-5,Weak/Zero Entropy Attack,BaselineA_Unprotected,20,0,20,0.00
+ATK-5,Weak/Zero Entropy Attack,BaselineB_Stateless,20,0,20,0.00
+ATK-5,Weak/Zero Entropy Attack,BaselineC_ContractGuard,20,20,0,100.00
+ATK-6,Concurrent SHM Double-Fetch TOCTOU,BaselineA_Unprotected,200,196,4,98.00
+ATK-6,Concurrent SHM Double-Fetch TOCTOU,BaselineB_Stateless,200,187,13,93.50
+ATK-6,Concurrent SHM Double-Fetch TOCTOU,BaselineC_ContractGuard,200,200,0,100.00

@@ -1,0 +1,5 @@
+model,txns,total_ms,ops_per_sec,latency_per_txn_us
+BaselineA_Unprotected,3000,15.461,194039.31,5.154
+BaselineB_Stateless,3000,14.807,202604.58,4.936
+ContractGuard_FSM,3000,17.486,171569.93,5.829
+ContractGuard_FSM_HMAC,3000,17.601,170449.34,5.867

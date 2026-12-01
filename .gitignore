@@ -1,0 +1,11 @@
+build/
+*.o
+*.exe
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+.DS_Store
