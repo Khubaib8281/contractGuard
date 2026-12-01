@@ -9,3 +9,9 @@ __pycache__/
 *.log
 *.out
 .DS_Store
+
+manuscript/
+RESEARCH_PROPOSAL.md
+Makefile
+references.bib
+journals_info.docx

@@ -28,9 +28,6 @@ ContractGuard closes both openings without requiring special server hardware to 
 
 ```text
 contractGuard/
-├── Makefile                        # Build, TCB LoC counter, and experiment runner
-├── RESEARCH_PROPOSAL.md            # Project design, threat model, and viva notes
-├── references.bib                  # 11 peer-reviewed BibTeX citations
 ├── src/
 │   ├── common/
 │   │   ├── boundary_abi.h          # 64 KB shared-memory bounce ABI and attack modes
@@ -46,17 +43,12 @@ contractGuard/
 │   ├── exp_attacks.c               # Runs ATK-1 to ATK-6 across Baselines A, B, and C
 │   ├── exp_benchmarks.c            # 5,000-iter microbenchmarks + 3,000-txn workload
 │   └── analyze_and_plot.py         # Generates PNG charts from outputs/*.csv
-├── outputs/
-│   ├── attack_results.csv          # Measured security block rates
-│   ├── micro_latency.csv           # Measured median/p95/p99 syscall latencies
-│   ├── macro_throughput.csv        # Measured audit-log transaction throughput
-│   ├── tcb_loc.txt                 # Line count of src/models/
-│   └── figures/                    # Generated 300-DPI PNG figures
-└── manuscript/
-    ├── ContractGuard_Manuscript.docx
-    ├── paper.tex                   # IEEEtran LaTeX manuscript
-    ├── paper.md                    # Markdown mirror of the paper
-    └── generate_docx.py            # Script to regenerate the Word manuscript
+└── outputs/
+    ├── attack_results.csv          # Measured security block rates
+    ├── micro_latency.csv           # Measured median/p95/p99 syscall latencies
+    ├── macro_throughput.csv        # Measured audit-log transaction throughput
+    ├── tcb_loc.txt                 # Line count of src/models/
+    └── figures/                    # Generated 300-DPI PNG figures
 ```
 
 ---
@@ -64,17 +56,30 @@ contractGuard/
 ## Usage
 
 ### Prerequisites
-* **OS / Compiler:** Linux or Windows WSL2 (tested on Ubuntu 22.04 with `gcc 11.4.0`, `make`, and POSIX `-lrt -pthread`).
-* **Python (for charts and Word export):** Python 3.10+ with `matplotlib` and `python-docx`.
+* **OS / Compiler:** Linux or Windows WSL2 (tested on Ubuntu 22.04 with `gcc 11.4.0` and POSIX `-lrt -pthread`).
+* **Python (for charts):** Python 3.10+ with `matplotlib`.
 
 ### 1. Build and Run All Experiments
 From the repository root in Linux or WSL2:
 
 ```bash
-make clean && make run
+mkdir -p build outputs/figures
+
+gcc -O2 -Wall -Wextra -std=c11 -pthread \
+  experiments/exp_attacks.c src/common/ipc_channel.c src/host/untrusted_proxy.c \
+  src/models/copy_once.c src/models/contract_fsm.c src/models/boundary_client.c \
+  -o build/exp_attacks -pthread -lrt -lm
+
+gcc -O2 -Wall -Wextra -std=c11 -pthread \
+  experiments/exp_benchmarks.c src/common/ipc_channel.c src/host/untrusted_proxy.c \
+  src/models/copy_once.c src/models/contract_fsm.c src/models/boundary_client.c \
+  -o build/exp_benchmarks -pthread -lrt -lm
+
+./build/exp_attacks
+./build/exp_benchmarks
 ```
 
-This compiles both experiment binaries with `-O2 -Wall -Wextra -std=c11`, records the trusted verifier line count in `outputs/tcb_loc.txt`, runs the 6-attack suite (`build/exp_attacks`), and runs the micro/macro benchmarks (`build/exp_benchmarks`). All raw CSV files are saved under `outputs/`.
+This compiles both experiment binaries cleanly, runs the 6-attack suite (`build/exp_attacks`), and runs the micro/macro benchmarks (`build/exp_benchmarks`). All raw CSV files are saved under `outputs/`.
 
 ### 2. Generate Figures
 ```bash
@@ -85,13 +90,6 @@ This reads `outputs/*.csv` and writes three charts to `outputs/figures/`:
 * `fig1_attack_block_rate.png`
 * `fig2_micro_latency.png`
 * `fig3_macro_throughput.png`
-
-### 3. Regenerate the Word Manuscript (Optional)
-```bash
-python manuscript/generate_docx.py
-```
-
-This builds `manuscript/ContractGuard_Manuscript.docx` using the latest figures in `outputs/figures/`.
 
 ---
 
@@ -133,9 +131,3 @@ Because ContractGuard enforces checks purely at the software boundary between tr
 * **Hardware Emulation vs. Physical TEEs:** The current testbed models the trusted-untrusted split using two isolated Linux processes and POSIX shared memory (`shm_open`) rather than running inside physical Intel TDX, AMD SEV-SNP, or Intel SGX hardware. Absolute microsecond latencies will differ on hardware TEEs due to VM-exit or enclave-transition costs, though the relative software checking overhead and security invariants remain the same.
 * **Synchronous Syscall Model:** ContractGuard currently targets synchronous request-response system calls (`open`, `read`, `write`, `close`, `mmap`, `munmap`, `clock_gettime`, `getrandom`). Asynchronous submission rings such as `io_uring` would require tracking in-flight batch descriptors.
 * **Out-of-Scope Threats:** Consistent with standard Confidential Computing threat models, ContractGuard does not protect against physical hardware probing, microarchitectural side channels (cache or timing leaks), bugs inside the trusted application itself, or pure Denial-of-Service where the host refuses to schedule the workload.
-
----
-
-## Citation
-
-If you use this codebase or methodology in academic work, see [`references.bib`](references.bib) and [`manuscript/paper.tex`](manuscript/paper.tex) for the full bibliography and paper text.
